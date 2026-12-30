@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SpesIQ - Menù & Spesa Smart</title>
+  <meta name="theme-color" content="#059669">
+  <meta name="description" content="Pianificatore di menù settimanale, lista della spesa intelligente e comparatore prezzi per Lidl, MD e Conad.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-24 md:pb-8">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-lg transition-all duration-300">
+    Azione completata
+  </div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-brand-700 via-brand-600 to-teal-600 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shadow-inner">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-extrabold tracking-tight leading-none">SpesIQ</h1>
+            <p class="text-[11px] text-emerald-100 font-medium mt-0.5">Menù • Porzioni • Confronto Prezzi</p>
+          </div>
+        </div>
+
+        <!-- Desktop Tabs -->
+        <nav class="hidden md:flex items-center bg-white/10 p-1 rounded-xl gap-1">
+          <button onclick="switchTab('menu')" id="desk-tab-menu" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">Menù</button>
+          <button onclick="switchTab('lista')" id="desk-tab-lista" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">Lista Spesa</button>
+          <button onclick="switchTab('prezzi')" id="desk-tab-prezzi" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">Prezzi & Carrello</button>
+          <button onclick="switchTab('impostazioni')" id="desk-tab-impostazioni" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">Impostazioni</button>
+        </nav>
+
+        <!-- Estimated Best Total Pill -->
+        <div onclick="switchTab('prezzi')" class="cursor-pointer bg-white/15 hover:bg-white/25 transition px-3 py-1.5 rounded-xl text-right">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-100 font-semibold">Miglior Stima</div>
+          <div id="header-best-price" class="text-base font-extrabold leading-tight">€ 0,00</div>
+        </div>
+      </div>
+
+      <!-- Quick Summary Bar -->
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <button onclick="switchTab('impostazioni')" class="bg-white/15 hover:bg-white/25 transition px-2.5 py-1 rounded-full flex items-center gap-1.5 font-medium">
+          <span>👨‍👩‍👧</span>
+          <span id="summary-people">2 Adulti</span>
+        </button>
+        <button onclick="switchTab('impostazioni')" class="bg-white/15 hover:bg-white/25 transition px-2.5 py-1 rounded-full flex items-center gap-1.5 font-medium">
+          <span id="summary-mode-icon">🍽️</span>
+          <span id="summary-mode">Modalità Normale</span>
+        </button>
+        <button onclick="switchTab('prezzi')" class="bg-white/15 hover:bg-white/25 transition px-2.5 py-1 rounded-full flex items-center gap-1.5 font-medium">
+          <span>🛒</span>
+          <span id="summary-store">Confronta tutti</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 pt-4">
+
+    <!-- TAB 1: MENU SETTIMANALE -->
+    <section id="tab-menu" class="fade-in space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Menù Settimanale</h2>
+          <p class="text-xs text-slate-500 mt-0.5" id="menu-subtitle">Calcolato automaticamente per il tuo nucleo familiare.</p>
+        </div>
+        <button onclick="regenerateFullMenu()" class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Rigenera Menù Settimanale
+        </button>
+      </div>
+
+      <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Popolato da JS -->
+      </div>
+    </section>
+
+    <!-- TAB 2: LISTA SPESA -->
+    <section id="tab-lista" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Lista della Spesa Aggregata</h2>
+          <p class="text-xs text-slate-500 mt-0.5" id="list-progress-text">0 su 0 prodotti nel carrello</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="uncheckAllItems()" class="text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-2.5 rounded-xl transition">
+            Deseleziona tutto
+          </button>
+          <button onclick="copyListForWhatsApp()" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+            <span>📋</span> Copia per WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+        <div id="list-progress-bar" class="bg-brand-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div id="shopping-list-container" class="space-y-4">
+        <!-- Popolato da JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: PREZZI & CARRELLO -->
+    <section id="tab-prezzi" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-slate-800">Confronto Supermercati</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Stima totale del carrello settimanale calcolata sulle quantità scalate del tuo menù. Puoi modificare i prezzi unitari in basso per adattarli ai volantini reali.</p>
+
+        <!-- Supermarket Cards -->
+        <div id="store-comparison-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+          <!-- Popolato da JS -->
+        </div>
+      </div>
+
+      <!-- Editable Price Table -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Listino Prezzi Personalizzabile</h3>
+            <p class="text-xs text-slate-500">Modifica il prezzo unitario (€) per Lidl, MD o Conad: i totali si aggiornano istantaneamente.</p>
+          </div>
+          <input id="price-search" type="text" oninput="renderPriceEditor()" placeholder="Cerca ingrediente..." class="w-full sm:w-56 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <th class="py-2.5 pr-2 font-semibold">Prodotto (Unità)</th>
+                <th class="py-2.5 px-2 font-semibold text-center text-blue-700">Lidl (€)</th>
+                <th class="py-2.5 px-2 font-semibold text-center text-amber-700">MD (€)</th>
+                <th class="py-2.5 pl-2 font-semibold text-center text-red-700">Conad (€)</th>
+              </tr>
+            </thead>
+            <tbody id="price-editor-body" class="divide-y divide-slate-100">
+              <!-- Popolato da JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: IMPOSTAZIONI (PROFILO SPESA) -->
+    <section id="tab-impostazioni" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Profilo Spesa</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Personalizza il numero di persone, la modalità alimentare e il supermercato preferito. Le porzioni e le calorie si aggiornano automaticamente.</p>
+        </div>
+
+        <!-- Adulti e Bambini -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-slate-800">Adulti</div>
+              <div class="text-xs text-slate-500">Porzione standard (1.0×)</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="updateCount('adults', -1)" class="w-9 h-9 rounded-xl bg-white border border-slate-300 text-lg font-bold text-slate-700 hover:bg-slate-100 active:scale-95 transition">−</button>
+              <span id="cfg-adults" class="w-6 text-center text-lg font-extrabold text-slate-900">2</span>
+              <button onclick="updateCount('adults', 1)" class="w-9 h-9 rounded-xl bg-brand-600 text-lg font-bold text-white hover:bg-brand-700 active:scale-95 transition">+</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-slate-800">Bambini</div>
+              <div class="text-xs text-slate-500">Porzione ridotta (0.6×)</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="updateCount('children', -1)" class="w-9 h-9 rounded-xl bg-white border border-slate-300 text-lg font-bold text-slate-700 hover:bg-slate-100 active:scale-95 transition">−</button>
+              <span id="cfg-children" class="w-6 text-center text-lg font-extrabold text-slate-900">0</span>
+              <button onclick="updateCount('children', 1)" class="w-9 h-9 rounded-xl bg-brand-600 text-lg font-bold text-white hover:bg-brand-700 active:scale-95 transition">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modalità Normale vs Dieta -->
+        <div class="space-y-3">
+          <label class="block text-sm font-bold text-slate-800">Modalità Alimentare</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="setMode('normal')" id="btn-mode-normal" class="p-3.5 rounded-2xl border-2 text-left transition">
+              <div class="text-lg">🍽️</div>
+              <div class="font-bold text-sm mt-1">Normale</div>
+              <div class="text-[11px] opacity-80">Menù bilanciato standard (~2000 kcal)</div>
+            </button>
+            <button onclick="setMode('diet')" id="btn-mode-diet" class="p-3.5 rounded-2xl border-2 text-left transition">
+              <div class="text-lg">🥗</div>
+              <div class="font-bold text-sm mt-1">Dieta</div>
+              <div class="text-[11px] opacity-80">Piatti leggeri e calorie personalizzate</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Conditional Diet Calories Panel -->
+        <div id="diet-calories-panel" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-emerald-900 text-sm">Obiettivo Calorie Giornaliere (per adulto)</div>
+              <div class="text-xs text-emerald-700">Scala automaticamente le porzioni rispetto alla base di 2000 kcal</div>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white border border-emerald-300 rounded-xl px-2.5 py-1.5">
+              <input id="cfg-calories" type="number" min="1200" max="3000" step="50" onchange="updateCalories(this.value)" class="w-16 text-right font-extrabold text-emerald-900 text-sm focus:outline-none">
+              <span class="text-xs font-semibold text-emerald-700">kcal</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="updateCalories(1400)" class="kcal-chip px-3 py-1.5 rounded-full text-xs font-bold border transition" data-kcal="1400">1400 kcal</button>
+            <button onclick="updateCalories(1600)" class="kcal-chip px-3 py-1.5 rounded-full text-xs font-bold border transition" data-kcal="1600">1600 kcal</button>
+            <button onclick="updateCalories(1800)" class="kcal-chip px-3 py-1.5 rounded-full text-xs font-bold border transition" data-kcal="1800">1800 kcal</button>
+            <button onclick="updateCalories(2000)" class="kcal-chip px-3 py-1.5 rounded-full text-xs font-bold border transition" data-kcal="2000">2000 kcal</button>
+          </div>
+        </div>
+
+        <!-- Supermercato preferito -->
+        <div class="space-y-2">
+          <label class="block text-sm font-bold text-slate-800">Supermercato Preferito</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="setPreferredStore('all')" data-store="all" class="store-chip py-2.5 px-3 rounded-xl border text-xs font-bold transition">Confronta tutti</button>
+            <button onclick="setPreferredStore('lidl')" data-store="lidl" class="store-chip py-2.5 px-3 rounded-xl border text-xs font-bold transition">Lidl</button>
+            <button onclick="setPreferredStore('md')" data-store="md" class="store-chip py-2.5 px-3 rounded-xl border text-xs font-bold transition">MD</button>
+            <button onclick="setPreferredStore('conad')" data-store="conad" class="store-chip py-2.5 px-3 rounded-xl border text-xs font-bold transition">Conad</button>
+          </div>
+        </div>
+
+        <!-- Backup & Reset -->
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap gap-2.5">
+          <button onclick="exportBackup()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+            ⬇️ Esporta Backup JSON
+          </button>
+          <label class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer transition">
+            ⬆️ Importa Backup JSON
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+          </label>
+          <button onclick="resetAllData()" class="inline-flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-4 py-2.5 rounded-xl transition ml-auto">
+            🗑️ Ripristina dati
+          </button>
+        </div>
+      </div>
+
+      <!-- Scaling info card -->
+      <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 text-xs flex items-center justify-between gap-3">
+        <div>
+          <div class="font-bold text-emerald-400">Fattore di Scala Attivo</div>
+          <div id="scaling-formula-text" class="text-slate-300 mt-0.5">2 × 1.0 + 0 × 0.6 = 2.00 porzioni equivalenti</div>
+        </div>
+        <div id="scaling-factor-badge" class="text-lg font-extrabold bg-white/10 px-3 py-1.5 rounded-xl">2.00×</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation (Mobile) -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 py-1.5 flex items-center justify-around shadow-lg">
+    <button onclick="switchTab('menu')" id="mob-tab-menu" class="mob-tab-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold transition">
+      <span class="text-lg leading-none mb-0.5">📅</span>
+      <span>Menù</span>
+    </button>
+    <button onclick="switchTab('lista')" id="mob-tab-lista" class="mob-tab-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold transition">
+      <span class="text-lg leading-none mb-0.5">🛒</span>
+      <span>Lista</span>
+    </button>
+    <button onclick="switchTab('prezzi')" id="mob-tab-prezzi" class="mob-tab-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold transition">
+      <span class="text-lg leading-none mb-0.5">🏷️</span>
+      <span>Prezzi</span>
+    </button>
+    <button onclick="switchTab('impostazioni')" id="mob-tab-impostazioni" class="mob-tab-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold transition">
+      <span class="text-lg leading-none mb-0.5">⚙️</span>
+      <span>Profilo</span>
+    </button>
+  </nav>
+
+  <script>
+    // ==========================================
+    // DATASET INGREDIENTI & PREZZI BASE (€)
+    // ==========================================
+    const DEFAULT_INGREDIENTS = {
+      pasta: { name: 'Pasta di semola', unit: 'g', aisle: 'Dispensa', prices: { lidl: 0.0018, md: 0.0017, conad: 0.0024 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      riso: { name: 'Riso Carnaroli', unit: 'g', aisle: 'Dispensa', prices: { lidl: 0.0032, md: 0.0030, conad: 0.0042 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      passata: { name: 'Passata di pomodoro', unit: 'g', aisle: 'Dispensa', prices: { lidl: 0.0015, md: 0.0014, conad: 0.0021 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      olio_evo: { name: 'Olio EVO', unit: 'ml', aisle: 'Dispensa', prices: { lidl: 0.0095, md: 0.0092, conad: 0.0115 }, priceUnitLabel: '€/L', displayFactor: 1000 },
+      lenticchie: { name: 'Lenticchie secche', unit: 'g', aisle: 'Dispensa', prices: { lidl: 0.0034, md: 0.0032, conad: 0.0045 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      fagioli: { name: 'Fagioli cannellini cotti', unit: 'g', aisle: 'Dispensa', prices: { lidl: 0.0028, md: 0.0026, conad: 0.0036 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      tonno: { name: 'Tonno al naturale', unit: 'g', aisle: 'Dispensa', prices: { lidl: 0.0135, md: 0.0129, conad: 0.0175 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      pane_int: { name: 'Pane integrale', unit: 'g', aisle: 'Dispensa', prices: { lidl: 0.0032, md: 0.0030, conad: 0.0042 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      pollo: { name: 'Petto di pollo', unit: 'g', aisle: 'Carne & Pesce', prices: { lidl: 0.0099, md: 0.0095, conad: 0.0129 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      salmone: { name: 'Filetto di salmone', unit: 'g', aisle: 'Carne & Pesce', prices: { lidl: 0.0195, md: 0.0189, conad: 0.0249 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      merluzzo: { name: 'Filetti di merluzzo', unit: 'g', aisle: 'Carne & Pesce', prices: { lidl: 0.0125, md: 0.0119, conad: 0.0159 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      tacchino: { name: 'Fesa di tacchino', unit: 'g', aisle: 'Carne & Pesce', prices: { lidl: 0.0105, md: 0.0099, conad: 0.0135 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      zucchine: { name: 'Zucchine', unit: 'g', aisle: 'Ortofrutta', prices: { lidl: 0.0022, md: 0.0020, conad: 0.0029 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      funghi: { name: 'Funghi champignon', unit: 'g', aisle: 'Ortofrutta', prices: { lidl: 0.0045, md: 0.0042, conad: 0.0059 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      patate: { name: 'Patate', unit: 'g', aisle: 'Ortofrutta', prices: { lidl: 0.0014, md: 0.0013, conad: 0.0019 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      carote: { name: 'Carote', unit: 'g', aisle: 'Ortofrutta', prices: { lidl: 0.0016, md: 0.0015, conad: 0.0022 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      insalata: { name: 'Insalata mista', unit: 'g', aisle: 'Ortofrutta', prices: { lidl: 0.0065, md: 0.0060, conad: 0.0085 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      pomodorini: { name: 'Pomodorini', unit: 'g', aisle: 'Ortofrutta', prices: { lidl: 0.0038, md: 0.0035, conad: 0.0049 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      limone: { name: 'Limone', unit: 'pz', aisle: 'Ortofrutta', prices: { lidl: 0.35, md: 0.32, conad: 0.45 }, priceUnitLabel: '€/pz', displayFactor: 1 },
+      frutta: { name: 'Frutta fresca mista', unit: 'g', aisle: 'Ortofrutta', prices: { lidl: 0.0026, md: 0.0024, conad: 0.0035 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      uova: { name: 'Uova medie', unit: 'pz', aisle: 'Latticini', prices: { lidl: 0.28, md: 0.26, conad: 0.36 }, priceUnitLabel: '€/pz', displayFactor: 1 },
+      parmigiano: { name: 'Parmigiano Reggiano', unit: 'g', aisle: 'Latticini', prices: { lidl: 0.0175, md: 0.0169, conad: 0.0225 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      yogurt_greco: { name: 'Yogurt greco 0%', unit: 'g', aisle: 'Latticini', prices: { lidl: 0.0052, md: 0.0049, conad: 0.0069 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      latte: { name: 'Latte parzialmente scremato', unit: 'ml', aisle: 'Latticini', prices: { lidl: 0.0012, md: 0.0011, conad: 0.0016 }, priceUnitLabel: '€/L', displayFactor: 1000 },
+      ricotta: { name: 'Ricotta fresca', unit: 'g', aisle: 'Latticini', prices: { lidl: 0.0055, md: 0.0052, conad: 0.0072 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      avena: { name: 'Fiocchi d\'avena', unit: 'g', aisle: 'Colazione', prices: { lidl: 0.0026, md: 0.0024, conad: 0.0036 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      miele: { name: 'Miele millefiori', unit: 'g', aisle: 'Colazione', prices: { lidl: 0.0095, md: 0.0089, conad: 0.0125 }, priceUnitLabel: '€/kg', displayFactor: 1000 },
+      fette_bisc: { name: 'Fette biscottate integrali', unit: 'pz', aisle: 'Colazione', prices: { lidl: 0.08, md: 0.07, conad: 0.11 }, priceUnitLabel: '€/pz', displayFactor: 1 }
+    };
+
+    // ==========================================
+    // DATABASE RICETTE (quantità per 1 adulto base 2000 kcal)
+    // ==========================================
+    const RECIPES = {
+      colazione: [
+        { id: 'c1', name: 'Yogurt greco con frutta e avena', kcal: 360, light: true, ingredients: { yogurt_greco: 150, avena: 35, frutta: 120, miele: 10 } },
+        { id: 'c2', name: 'Uova strapazzate e pane integrale', kcal: 410, light: true, ingredients: { uova: 2, pane_int: 60, olio_evo: 5 } },
+        { id: 'c3', name: 'Latte, fiocchi d\'avena e mela', kcal: 390, light: true, ingredients: { latte: 220, avena: 50, frutta: 150 } },
+        { id: 'c4', name: 'Fette biscottate con ricotta e miele', kcal: 380, light: false, ingredients: { fette_bisc: 4, ricotta: 70, miele: 15 } },
+        { id: 'c5', name: 'Pane integrale, ricotta e frutta', kcal: 370, light: true, ingredients: { pane_int: 50, ricotta: 60, frutta: 130, miele: 10 } }
+      ],
+      pranzo: [
+        { id: 'p1', name: 'Pasta al pomodoro e parmigiano', kcal: 620, light: false, ingredients: { pasta: 90, passata: 150, olio_evo: 10, parmigiano: 15 } },
+        { id: 'p2', name: 'Risotto ai funghi champignon', kcal: 590, light: false, ingredients: { riso: 85, funghi: 140, olio_evo: 10, parmigiano: 15 } },
+        { id: 'p3', name: 'Insalata di tonno e fagioli', kcal: 490, light: true, ingredients: { tonno: 110, fagioli: 120, pomodorini: 100, insalata: 80, olio_evo: 10, pane_int: 40 } },
+        { id: 'p4', name: 'Lenticchie in umido con pane integrale', kcal: 520, light: true, ingredients: { lenticchie: 80, carote: 80, passata: 100, olio_evo: 10, pane_int: 50 } },
+        { id: 'p5', name: 'Pollo alla griglia con patate e insalata', kcal: 540, light: true, ingredients: { pollo: 160, patate: 180, insalata: 80, olio_evo: 10 } },
+        { id: 'p6', name: 'Pasta con zucchine e ricotta', kcal: 580, light: true, ingredients: { pasta: 80, zucchine: 150, ricotta: 60, olio_evo: 10 } }
+      ],
+      cena: [
+        { id: 'd1', name: 'Salmone al forno con zucchine', kcal: 510, light: true, ingredients: { salmone: 150, zucchine: 180, limone: 0.5, olio_evo: 10 } },
+        { id: 'd2', name: 'Merluzzo al limone con patate', kcal: 460, light: true, ingredients: { merluzzo: 170, patate: 180, limone: 0.5, olio_evo: 10 } },
+        { id: 'd3', name: 'Pollo alla griglia con verdure miste', kcal: 440, light: true, ingredients: { pollo: 150, zucchine: 150, carote: 100, olio_evo: 10 } },
+        { id: 'd4', name: 'Frittata di zucchine e pane integrale', kcal: 480, light: true, ingredients: { uova: 2, zucchine: 160, parmigiano: 15, pane_int: 50, olio_evo: 8 } },
+        { id: 'd5', name: 'Zuppa di legumi e crostini', kcal: 470, light: false, ingredients: { fagioli: 130, lenticchie: 50, carote: 80, pane_int: 60, olio_evo: 10 } },
+        { id: 'd6', name: 'Fesa di tacchino con pomodorini e insalata', kcal: 410, light: true, ingredients: { tacchino: 150, pomodorini: 130, insalata: 90, olio_evo: 10, pane_int: 40 } }
+      ]
+    };
+
+    const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+    const AISLES = ['Ortofrutta', 'Carne & Pesce', 'Latticini', 'Dispensa', 'Colazione'];
+    const STORE_NAMES = { lidl: 'Lidl', md: 'MD', conad: 'Conad' };
+    const STORAGE_KEY = 'spesiq_state_v1';
+
+    // ==========================================
+    // STATO APPLICAZIONE
+    // ==========================================
+    let state = {
+      settings: {
+        adults: 2,
+        children: 0,
+        mode: 'normal', // 'normal' | 'diet'
+        dailyCalories: 1600,
+        preferredStore: 'all' // 'all' | 'lidl' | 'md' | 'conad'
+      },
+      menu: [], // array di 7 oggetti { colazione: id, pranzo: id, cena: id }
+      checkedItems: {}, // { ingredientKey: true }
+      customPrices: {}, // { ingredientKey: { lidl, md, conad } }
+      activeTab: 'menu'
+    };
+
+    // ==========================================
+    // INIZIALIZZAZIONE & PERSISTENZA
+    // ==========================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            settings: { ...state.settings, ...(parsed.settings || {}) },
+            checkedItems: parsed.checkedItems || {},
+            customPrices: parsed.customPrices || {}
+          };
+        }
+      } catch (e) {
+        console.warn('Impossibile leggere localStorage:', e);
+      }
+      if (!state.menu || state.menu.length !== 7) {
+        generateMenuData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Impossibile salvare in localStorage:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    // ==========================================
+    // CALCOLO FATTORI DI SCALA
+    // ==========================================
+    function getDietFactor() {
+      if (state.settings.mode !== 'diet') return 1.0;
+      const kcal = Math.max(1200, Math.min(3000, Number(state.settings.dailyCalories) || 1600));
+      return kcal / 2000;
+    }
+
+    function getPeopleFactor() {
+      return state.settings.adults + (state.settings.children * 0.6);
+    }
+
+    function getTotalScaleFactor() {
+      return getPeopleFactor() * getDietFactor();
+    }
+
+    function getPrice(ingKey, store) {
+      if (state.customPrices[ingKey] && typeof state.customPrices[ingKey][store] === 'number') {
+        return state.customPrices[ingKey][store];
+      }
+      return DEFAULT_INGREDIENTS[ingKey].prices[store];
+    }
+
+    function findRecipe(mealType, id) {
+      return RECIPES[mealType].find(r => r.id === id) || RECIPES[mealType][0];
+    }
+
+    // ==========================================
+    // GENERAZIONE MENÙ
+    // ==========================================
+    function pickRandom(arr, excludeId) {
+      const pool = arr.length > 1 ? arr.filter(x => x.id !== excludeId) : arr;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function getRecipePool(mealType) {
+      if (state.settings.mode === 'diet') {
+        const light = RECIPES[mealType].filter(r => r.light);
+        return light.length ? light : RECIPES[mealType];
+      }
+      return RECIPES[mealType];
+    }
+
+    function generateMenuData() {
+      const colPool = getRecipePool('colazione');
+      const praPool = getRecipePool('pranzo');
+      const cenPool = getRecipePool('cena');
+      state.menu = DAYS.map((_, i) => ({
+        colazione: colPool[i % colPool.length].id,
+        pranzo: praPool[(i + Math.floor(Math.random() * praPool.length)) % praPool.length].id,
+        cena: cenPool[(i + Math.floor(Math.random() * cenPool.length)) % cenPool.length].id
+      }));
+      saveState();
+    }
+
+    function regenerateFullMenu() {
+      const colPool = getRecipePool('colazione');
+      const praPool = getRecipePool('pranzo');
+      const cenPool = getRecipePool('cena');
+      state.menu = DAYS.map(() => ({
+        colazione: pickRandom(colPool).id,
+        pranzo: pickRandom(praPool).id,
+        cena: pickRandom(cenPool).id
+      }));
+      saveState();
+      renderAll();
+      showToast('Nuovo menù settimanale generato!');
+    }
+
+    function swapMeal(dayIdx, mealType) {
+      const currentId = state.menu[dayIdx][mealType];
+      const pool = getRecipePool(mealType);
+      const next = pickRandom(pool, currentId);
+      state.menu[dayIdx][mealType] = next.id;
+      saveState();
+      renderAll();
+      showToast(`Pasto sostituito: ${next.name}`);
+    }
+
+    // ==========================================
+    // AGGREGAZIONE LISTA SPESA & TOTALI
+    // ==========================================
+    function getAggregatedList() {
+      const scale = getTotalScaleFactor();
+      const totals = {};
+      state.menu.forEach(day => {
+        ['colazione', 'pranzo', 'cena'].forEach(mealType => {
+          const rec = findRecipe(mealType, day[mealType]);
+          Object.entries(rec.ingredients).forEach(([key, qty]) => {
+            if (!totals[key]) totals[key] = 0;
+            totals[key] += qty * scale;
+          });
+        });
+      });
+      return totals;
+    }
+
+    function calculateStoreTotals(aggregated) {
+      const totals = { lidl: 0, md: 0, conad: 0 };
+      Object.entries(aggregated).forEach(([key, qty]) => {
+        totals.lidl += qty * getPrice(key, 'lidl');
+        totals.md += qty * getPrice(key, 'md');
+        totals.conad += qty * getPrice(key, 'conad');
+      });
+      return totals;
+    }
+
+    function formatQty(qty, unit) {
+      if (unit === 'pz') {
+        const rounded = Math.ceil(qty * 2) / 2;
+        return Number.isInteger(rounded) ? `${rounded} pz` : `${rounded.toFixed(1).replace('.', ',')} pz`;
+      }
+      if (qty >= 1000 && (unit === 'g' || unit === 'ml')) {
+        const u = unit === 'g' ? 'kg' : 'L';
+        return `${(qty / 1000).toFixed(2).replace('.', ',')} ${u}`;
+      }
+      return `${Math.round(qty)} ${unit}`;
+    }
+
+    function formatEuro(val) {
+      return `€ ${val.toFixed(2).replace('.', ',')}`;
+    }
+
+    // ==========================================
+    // RENDERING UI
+    // ==========================================
+    function renderAll() {
+      const aggregated = getAggregatedList();
+      const storeTotals = calculateStoreTotals(aggregated);
+
+      renderHeader(storeTotals);
+      renderMenu();
+      renderShoppingList(aggregated);
+      renderPriceComparison(storeTotals);
+      renderPriceEditor();
+      renderSettings();
+      updateTabStyles();
+    }
+
+    function renderHeader(storeTotals) {
+      const s = state.settings;
+      const peopleText = `${s.adults} ${s.adults === 1 ? 'Adulto' : 'Adulti'}${s.children > 0 ? ` • ${s.children} ${s.children === 1 ? 'Bambino' : 'Bambini'}` : ''}`;
+      document.getElementById('summary-people').textContent = peopleText;
+
+      if (s.mode === 'diet') {
+        document.getElementById('summary-mode-icon').textContent = '🥗';
+        document.getElementById('summary-mode').textContent = `Dieta • ${s.dailyCalories} kcal`;
+      } else {
+        document.getElementById('summary-mode-icon').textContent = '🍽️';
+        document.getElementById('summary-mode').textContent = 'Modalità Normale';
+      }
+
+      const storeLabels = { all: 'Confronta tutti', lidl: 'Lidl', md: 'MD', conad: 'Conad' };
+      document.getElementById('summary-store').textContent = storeLabels[s.preferredStore] || 'Confronta tutti';
+
+      const bestVal = s.preferredStore === 'all'
+        ? Math.min(storeTotals.lidl, storeTotals.md, storeTotals.conad)
+        : storeTotals[s.preferredStore];
+      document.getElementById('header-best-price').textContent = formatEuro(bestVal);
+    }
+
+    function renderMenu() {
+      const container = document.getElementById('menu-container');
+      const dietFactor = getDietFactor();
+      const subtitle = state.settings.mode === 'diet'
+        ? `Modalità Dieta attiva: porzioni e kcal scalate per ${state.settings.dailyCalories} kcal/giorno per adulto.`
+        : `Modalità Normale: porzioni standard (~2000 kcal base per adulto).`;
+      document.getElementById('menu-subtitle').textContent = subtitle;
+
+      container.innerHTML = state.menu.map((dayObj, idx) => {
+        const c = findRecipe('colazione', dayObj.colazione);
+        const p = findRecipe('pranzo', dayObj.pranzo);
+        const d = findRecipe('cena', dayObj.cena);
+        const dayKcal = Math.round((c.kcal + p.kcal + d.kcal) * dietFactor);
+
+        const mealRow = (label, icon, recipe, type) => `
+          <div class="flex items-start justify-between gap-2 py-2.5 border-t border-slate-100 first:border-t-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                <span>${icon}</span><span>${label}</span>
+                ${recipe.light ? '<span class="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded-full font-semibold normal-case">Light</span>' : ''}
+              </div>
+              <div class="text-sm font-semibold text-slate-800 mt-0.5 leading-snug">${recipe.name}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${Math.round(recipe.kcal * dietFactor)} kcal / adulto</div>
+            </div>
+            <button onclick="swapMeal(${idx}, '${type}')" title="Cambia piatto" class="shrink-0 p-2 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 border border-slate-200/70 transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        return `
+          <article class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-base font-extrabold text-slate-900">${DAYS[idx]}</h3>
+              <span class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">~${dayKcal} kcal</span>
+            </div>
+            <div>
+              ${mealRow('Colazione', '☕', c, 'colazione')}
+              ${mealRow('Pranzo', '🍝', p, 'pranzo')}
+              ${mealRow('Cena', '🌙', d, 'cena')}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderShoppingList(aggregated) {
+      const container = document.getElementById('shopping-list-container');
+      const keys = Object.keys(aggregated);
+      const checkedCount = keys.filter(k => state.checkedItems[k]).length;
+      const pct = keys.length ? Math.round((checkedCount / keys.length) * 100) : 0;
+
+      document.getElementById('list-progress-text').textContent = `${checkedCount} su ${keys.length} prodotti nel carrello (${pct}%)`;
+      document.getElementById('list-progress-bar').style.width = `${pct}%`;
+
+      const byAisle = {};
+      AISLES.forEach(a => byAisle[a] = []);
+      keys.forEach(k => {
+        const ing = DEFAULT_INGREDIENTS[k];
+        if (!byAisle[ing.aisle]) byAisle[ing.aisle] = [];
+        byAisle[ing.aisle].push({ key: k, ...ing, qty: aggregated[k] });
+      });
+
+      const aisleIcons = {
+        'Ortofrutta': '🥦',
+        'Carne & Pesce': '🥩',
+        'Latticini': '🧀',
+        'Dispensa': '🥫',
+        'Colazione': '🥣'
+      };
+
+      container.innerHTML = Object.entries(byAisle)
+        .filter(([, items]) => items.length > 0)
+        .map(([aisle, items]) => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2 mb-2">
+              <span>${aisleIcons[aisle] || '📦'}</span>
+              <span>${aisle}</span>
+              <span class="text-xs font-semibold text-slate-400">(${items.length})</span>
+            </h3>
+            <div class="divide-y divide-slate-100">
+              ${items.map(item => {
+                const checked = !!state.checkedItems[item.key];
+                const minPrice = Math.min(
+                  getPrice(item.key, 'lidl'),
+                  getPrice(item.key, 'md'),
+                  getPrice(item.key, 'conad')
+                ) * item.qty;
+                return `
+                  <label class="flex items-center justify-between gap-3 py-2.5 cursor-pointer select-none">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheckItem('${item.key}')" class="w-5 h-5 rounded-md accent-brand-600 cursor-pointer shrink-0">
+                      <span class="text-sm font-medium truncate ${checked ? 'line-through text-slate-400' : 'text-slate-800'}">${item.name}</span>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-xs font-bold ${checked ? 'text-slate-400' : 'text-slate-900'}">${formatQty(item.qty, item.unit)}</div>
+                      <div class="text-[10px] text-slate-400">da ${formatEuro(minPrice)}</div>
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function toggleCheckItem(key) {
+      state.checkedItems[key] = !state.checkedItems[key];
+      saveState();
+      renderShoppingList(getAggregatedList());
+    }
+
+    function uncheckAllItems() {
+      state.checkedItems = {};
+      saveState();
+      renderShoppingList(getAggregatedList());
+      showToast('Tutte le spunte rimosse');
+    }
+
+    function copyListForWhatsApp() {
+      const aggregated = getAggregatedList();
+      const s = state.settings;
+      let text = `🛒 *Lista della Spesa - SpesIQ*\n`;
+      text += `👨‍👩‍👧 ${s.adults} Adulti${s.children > 0 ? `, ${s.children} Bambini` : ''} | ${s.mode === 'diet' ? `Dieta (${s.dailyCalories} kcal)` : 'Normale'}\n\n`;
+
+      AISLES.forEach(aisle => {
+        const items = Object.keys(aggregated).filter(k => DEFAULT_INGREDIENTS[k].aisle === aisle);
+        if (!items.length) return;
+        text += `*${aisle}*\n`;
+        items.forEach(k => {
+          const ing = DEFAULT_INGREDIENTS[k];
+          const mark = state.checkedItems[k] ? '✅' : '▫️';
+          text += `${mark} ${ing.name}: ${formatQty(aggregated[k], ing.unit)}\n`;
+        });
+        text += `\n`;
+      });
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Lista copiata! Pronta per WhatsApp.');
+      } catch (e) {
+        showToast('Errore durante la copia.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function renderPriceComparison(storeTotals) {
+      const container = document.getElementById('store-comparison-cards');
+      const minTotal = Math.min(storeTotals.lidl, storeTotals.md, storeTotals.conad);
+
+      const stores = [
+        { id: 'lidl', name: 'Lidl', color: 'border-blue-200 bg-blue-50/40', titleColor: 'text-blue-800' },
+        { id: 'md', name: 'MD', color: 'border-amber-200 bg-amber-50/40', titleColor: 'text-amber-800' },
+        { id: 'conad', name: 'Conad', color: 'border-red-200 bg-red-50/40', titleColor: 'text-red-800' }
+      ];
+
+      container.innerHTML = stores.map(st => {
+        const total = storeTotals[st.id];
+        const isCheapest = Math.abs(total - minTotal) < 0.001;
+        const diff = total - minTotal;
+        return `
+          <div class="rounded-2xl p-4 border-2 transition ${isCheapest ? 'border-brand-500 bg-emerald-50/70 shadow-sm' : st.color}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-base ${isCheapest ? 'text-brand-900' : st.titleColor}">${st.name}</span>
+              ${isCheapest
+                ? '<span class="text-[10px] font-extrabold uppercase tracking-wider bg-brand-600 text-white px-2 py-0.5 rounded-full">Più conveniente</span>'
+                : `<span class="text-[11px] font-semibold text-slate-500">+${formatEuro(diff)}</span>`
+              }
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-2">${formatEuro(total)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Stima settimanale totale</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPriceEditor() {
+      const tbody = document.getElementById('price-editor-body');
+      const query = (document.getElementById('price-search')?.value || '').toLowerCase().trim();
+
+      const rows = Object.entries(DEFAULT_INGREDIENTS)
+        .filter(([, ing]) => !query || ing.name.toLowerCase().includes(query) || ing.aisle.toLowerCase().includes(query))
+        .map(([key, ing]) => {
+          const factor = ing.displayFactor || 1;
+          const vLidl = (getPrice(key, 'lidl') * factor).toFixed(2);
+          const vMd = (getPrice(key, 'md') * factor).toFixed(2);
+          const vConad = (getPrice(key, 'conad') * factor).toFixed(2);
+          return `
+            <tr>
+              <td class="py-2 pr-2">
+                <div class="font-semibold text-slate-800 text-xs sm:text-sm">${ing.name}</div>
+                <div class="text-[10px] text-slate-400">${ing.priceUnitLabel}</div>
+              </td>
+              <td class="py-2 px-1 text-center">
+                <input type="number" step="0.05" min="0" value="${vLidl}" onchange="updateCustomPrice('${key}', 'lidl', this.value)" class="w-16 sm:w-20 text-center text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-lg py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400">
+              </td>
+              <td class="py-2 px-1 text-center">
+                <input type="number" step="0.05" min="0" value="${vMd}" onchange="updateCustomPrice('${key}', 'md', this.value)" class="w-16 sm:w-20 text-center text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-lg py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-400">
+              </td>
+              <td class="py-2 pl-1 text-center">
+                <input type="number" step="0.05" min="0" value="${vConad}" onchange="updateCustomPrice('${key}', 'conad', this.value)" class="w-16 sm:w-20 text-center text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-lg py-1.5 focus:outline-none focus:ring-2 focus:ring-red-400">
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+      tbody.innerHTML = rows;
+    }
+
+    function updateCustomPrice(key, store, displayValue) {
+      const val = Math.max(0, parseFloat(displayValue) || 0);
+      const factor = DEFAULT_INGREDIENTS[key].displayFactor || 1;
+      if (!state.customPrices[key]) {
+        state.customPrices[key] = { ...DEFAULT_INGREDIENTS[key].prices };
+      }
+      state.customPrices[key][store] = val / factor;
+      saveState();
+
+      const aggregated = getAggregatedList();
+      const storeTotals = calculateStoreTotals(aggregated);
+      renderHeader(storeTotals);
+      renderPriceComparison(storeTotals);
+      showToast(`Prezzo aggiornato (${STORE_NAMES[store]})`);
+    }
+
+    function renderSettings() {
+      const s = state.settings;
+      document.getElementById('cfg-adults').textContent = s.adults;
+      document.getElementById('cfg-children').textContent = s.children;
+      document.getElementById('cfg-calories').value = s.dailyCalories;
+
+      const btnNorm = document.getElementById('btn-mode-normal');
+      const btnDiet = document.getElementById('btn-mode-diet');
+      const dietPanel = document.getElementById('diet-calories-panel');
+
+      if (s.mode === 'diet') {
+        btnDiet.className = 'p-3.5 rounded-2xl border-2 text-left transition border-brand-600 bg-emerald-50 text-brand-900 shadow-sm';
+        btnNorm.className = 'p-3.5 rounded-2xl border-2 text-left transition border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+        dietPanel.classList.remove('hidden');
+      } else {
+        btnNorm.className = 'p-3.5 rounded-2xl border-2 text-left transition border-brand-600 bg-emerald-50 text-brand-900 shadow-sm';
+        btnDiet.className = 'p-3.5 rounded-2xl border-2 text-left transition border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+        dietPanel.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.kcal-chip').forEach(chip => {
+        const isSelected = Number(chip.dataset.kcal) === Number(s.dailyCalories);
+        chip.className = isSelected
+          ? 'kcal-chip px-3 py-1.5 rounded-full text-xs font-bold border transition bg-brand-600 text-white border-brand-600'
+          : 'kcal-chip px-3 py-1.5 rounded-full text-xs font-bold border transition bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-100';
+      });
+
+      document.querySelectorAll('.store-chip').forEach(chip => {
+        const isSelected = chip.dataset.store === s.preferredStore;
+        chip.className = isSelected
+          ? 'store-chip py-2.5 px-3 rounded-xl border text-xs font-bold transition bg-brand-600 text-white border-brand-600 shadow-sm'
+          : 'store-chip py-2.5 px-3 rounded-xl border text-xs font-bold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+      });
+
+      const pFactor = getPeopleFactor();
+      const dFactor = getDietFactor();
+      const totalScale = pFactor * dFactor;
+      document.getElementById('scaling-formula-text').textContent =
+        `${s.adults} × 1.0 + ${s.children} × 0.6${s.mode === 'diet' ? ` × (${s.dailyCalories}/2000)` : ''} = ${totalScale.toFixed(2)} porzioni eq.`;
+      document.getElementById('scaling-factor-badge').textContent = `${totalScale.toFixed(2)}×`;
+    }
+
+    // ==========================================
+    // AZIONI IMPOSTAZIONI
+    // ==========================================
+    function updateCount(field, delta) {
+      const next = state.settings[field] + delta;
+      if (field === 'adults' && next < 1) return;
+      if (field === 'children' && next < 0) return;
+      if (next > 12) return;
+      state.settings[field] = next;
+      saveState();
+      renderAll();
+    }
+
+    function setMode(mode) {
+      state.settings.mode = mode;
+      saveState();
+      renderAll();
+    }
+
+    function updateCalories(val) {
+      const kcal = Math.max(1200, Math.min(3000, parseInt(val, 10) || 1600));
+      state.settings.dailyCalories = kcal;
+      saveState();
+      renderAll();
+    }
+
+    function setPreferredStore(store) {
+      state.settings.preferredStore = store;
+      saveState();
+      renderAll();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `spesiq-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON esportato!');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.settings && parsed.menu) {
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('Backup importato con successo!');
+          } else {
+            showToast('File di backup non valido.');
+          }
+        } catch (err) {
+          showToast('Errore nella lettura del file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        settings: { adults: 2, children: 0, mode: 'normal', dailyCalories: 1600, preferredStore: 'all' },
+        menu: [],
+        checkedItems: {},
+        customPrices: {},
+        activeTab: 'menu'
+      };
+      generateMenuData();
+      renderAll();
+      showToast('Dati ripristinati ai valori iniziali');
+    }
+
+    // ==========================================
+    // NAVIGAZIONE TAB
+    // ==========================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['menu', 'lista', 'prezzi', 'impostazioni'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      updateTabStyles();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTabStyles() {
+      ['menu', 'lista', 'prezzi', 'impostazioni'].forEach(t => {
+        const active = t === state.activeTab;
+        const dBtn = document.getElementById(`desk-tab-${t}`);
+        if (dBtn) {
+          dBtn.className = active
+            ? 'tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition bg-white text-brand-700 shadow-sm'
+            : 'tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition text-white/90 hover:bg-white/10';
+        }
+        const mBtn = document.getElementById(`mob-tab-${t}`);
+        if (mBtn) {
+          mBtn.className = active
+            ? 'mob-tab-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-bold transition text-brand-700 bg-emerald-50'
+            : 'mob-tab-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold transition text-slate-500';
+        }
+      });
+    }
+
+    // Avvio
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
