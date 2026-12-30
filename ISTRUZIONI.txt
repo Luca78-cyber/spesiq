@@ -1,4 +1,0 @@
-Carica tutti i file nella radice del repository GitHub Pages. Apri il sito HTTPS con Chrome Android e scegli Installa app / Aggiungi a schermata Home. Versione dimostrativa.
-Versione 3: profili individuali, allergie/intolleranze e dieta per adulti. I menu dimostrativi NON filtrano gli allergeni: non usarli per decisioni di sicurezza alimentare.
-
-V4: in Menu premi Crea lista della spesa. Quantita indicative e aggregate per famiglia. Le allergie NON sono filtrate; verifica ogni prodotto prima di acquistare o cucinare.
