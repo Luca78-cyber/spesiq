@@ -1,0 +1,10 @@
+SPESIQ - PROTOTIPO ANDROID (PWA)
+
+1. Estrai tutti i file mantenendoli nella stessa cartella.
+2. Carica la cartella su un servizio di hosting statico HTTPS (ad esempio GitHub Pages o Netlify).
+3. Apri il link HTTPS con Chrome su Android.
+4. Dal menu di Chrome scegli "Installa app" o "Aggiungi a schermata Home".
+
+Aprire index.html direttamente come file locale NON abilita l'installazione PWA.
+Questa e una demo, non un APK. Budget e lista sono salvati nel browser del dispositivo.
+Menu, suggerimenti e costi sono dimostrativi; nessun servizio AI o prezzo reale collegato.
