@@ -1,8 +1,8 @@
-const CACHE_NAME = 'spesiq-v2';
+const CACHE_NAME = 'spesiq-v5';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
 ];

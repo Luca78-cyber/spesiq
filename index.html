@@ -3,209 +3,238 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SpesIQ — Menù, Calorie & Spesa</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#16a34a" />
+  <title>SpesIQ — Menù, Famiglia, Allergie & Spesa</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#159c61" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="SpesIQ" />
+  <meta name="apple-mobile-web-app-title" content="SPESIQ" />
   <style>
     :root {
-      --primary: #16a34a;
-      --primary-dark: #15803d;
+      --primary: #159c61;
+      --primary-dark: #0f7649;
       --primary-light: #dcfce7;
-      --bg: #f8fafc;
+      --accent: #ff9146;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --bg: #f2faf4;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --text: #20382a;
+      --muted: #607468;
+      --border: #d7e7dc;
       --lidl: #0050aa;
       --md: #e30613;
       --eurospin: #0284c7;
       --conad: #d62828;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
     header {
-      background: var(--primary);
+      background: linear-gradient(120deg, #0b995d, #68d28b);
       color: #fff;
-      padding: 16px 20px;
+      padding: 18px 20px;
+      border-radius: 0 0 22px 22px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 3px 12px rgba(21, 50, 34, 0.14);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
-    header h1 { font-size: 1.35rem; letter-spacing: -0.5px; }
-    header span { font-size: 0.78rem; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; }
-    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+    header h1 { font-size: 1.3rem; letter-spacing: -0.4px; }
+    header p { font-size: 0.8rem; opacity: 0.95; }
+    header .pill { font-size: 0.74rem; background: rgba(255,255,255,0.22); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+    main { max-width: 740px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      box-shadow: 0 3px 12px rgba(21, 50, 34, 0.05);
     }
-    .card h2 { font-size: 1.05rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { font-size: 0.82rem; color: var(--muted); }
+    .alert-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 520px) {
-      .grid-4 { grid-template-columns: repeat(4, 1fr); }
-    }
+    @media (min-width: 540px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input[type="number"], input[type="text"], select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      font-size: 0.95rem; background: #fff; color: var(--text);
+      width: 100%; padding: 10px 12px; border: 1px solid #aec7b7; border-radius: 10px;
+      font-size: 0.92rem; background: #fff; color: var(--text); margin-bottom: 10px;
     }
     input:focus, select:focus { outline: none; border-color: var(--primary); }
-    .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .mode-btn {
-      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #f1f5f9; font-weight: 600; cursor: pointer; text-align: center; transition: 0.15s;
-    }
-    .mode-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
     .btn {
-      display: inline-block; width: 100%; padding: 12px 16px; border: none; border-radius: 10px;
-      background: var(--primary); color: #fff; font-weight: 700; font-size: 0.95rem; cursor: pointer;
-      transition: 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 14px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: #a52d2d; color: #fff; }
+    .btn-secondary { background: #e2f0e5; color: var(--text); }
+    .btn-sm { padding: 7px 10px; font-size: 0.8rem; border-radius: 9px; }
     .badge {
       display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
       background: var(--primary-light); color: var(--primary-dark);
     }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .person { border: 2px solid #e2f0e5; border-radius: 16px; padding: 14px; margin: 12px 0; background: #fcfffd; }
+    .person h3 { font-size: 0.98rem; margin-bottom: 8px; }
+    .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 8px 0 12px; }
+    @media (min-width: 540px) { .chips { grid-template-columns: repeat(3, 1fr); } }
+    .chips label { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text); margin: 0; cursor: pointer; }
+    .chips input { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); }
     .day-block { border-bottom: 1px solid var(--border); padding: 10px 0; }
     .day-block:last-child { border-bottom: none; }
-    .day-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; color: var(--primary-dark); display: flex; justify-content: space-between; }
-    .meal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; font-size: 0.88rem; }
-    .meal-row select { padding: 6px 8px; font-size: 0.85rem; }
-    .store-box {
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center;
-      background: #fff;
-    }
+    .day-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; color: var(--primary-dark); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .meal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: 0.86rem; }
+    .meal-row select { margin: 0; padding: 7px 8px; font-size: 0.84rem; }
+    .store-box { border: 1px solid var(--border); border-radius: 12px; padding: 11px 8px; text-align: center; background: #fff; }
     .store-box.best { border: 2px solid var(--primary); background: var(--primary-light); }
-    .store-name { font-weight: 800; font-size: 0.85rem; margin-bottom: 4px; }
-    .store-price { font-size: 1.2rem; font-weight: 800; }
+    .store-name { font-weight: 800; font-size: 0.82rem; margin-bottom: 3px; }
+    .store-price { font-size: 1.15rem; font-weight: 800; }
     .store-tag { font-size: 0.68rem; color: var(--primary-dark); font-weight: 700; margin-top: 2px; }
-    .shop-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px;
-    }
+    .shop-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
     .shop-item:last-child { border-bottom: none; }
     .shop-left { display: flex; align-items: center; gap: 10px; flex: 1; }
-    .shop-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+    .shop-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); margin: 0; }
     .shop-item.checked .item-name { text-decoration: line-through; color: var(--muted); }
-    .item-name { font-weight: 600; font-size: 0.92rem; }
-    .item-qty { font-size: 0.8rem; color: var(--muted); }
-    .cat-header { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 12px 0 4px; font-weight: 700; }
+    .item-name { font-weight: 600; font-size: 0.9rem; }
+    .item-qty { font-size: 0.78rem; color: var(--muted); }
+    .cat-header { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 12px 0 4px; font-weight: 700; }
     .price-edit-wrap { overflow-x: auto; }
     .price-edit-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap: 5px; align-items: center; margin-bottom: 8px; font-size: 0.78rem; min-width: 340px; }
-    .price-edit-row input { padding: 6px 4px; font-size: 0.78rem; text-align: right; }
+    .price-edit-row input { padding: 6px 4px; font-size: 0.78rem; text-align: right; margin: 0; }
+    .chef-box { background: #fff3df; border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 0.9rem; }
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
       height: 64px; z-index: 30;
     }
     nav button {
       border: none; background: transparent; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; font-size: 0.72rem; color: var(--muted);
-      font-weight: 600; gap: 3px; cursor: pointer;
+      align-items: center; justify-content: center; font-size: 0.68rem; color: var(--muted);
+      font-weight: 700; gap: 2px; cursor: pointer;
     }
     nav button.active { color: var(--primary); }
-    nav button .icon { font-size: 1.25rem; }
+    nav button .icon { font-size: 1.15rem; }
     .tab { display: none; }
     .tab.active { display: block; }
-    .info-bar {
-      background: #eff6ff; color: #1e40af; padding: 10px 12px; border-radius: 10px;
-      font-size: 0.82rem; margin-top: 10px;
-    }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>🛒 SpesIQ</h1>
-  <span id="headerSummary">2 Adulti · Normale</span>
+  <div>
+    <h1>🛒 SPESIQ</h1>
+    <p id="headerSummary">2 adulti · 0 bambini · Normale</p>
+  </div>
+  <span class="pill" id="budgetPill">Budget: €70</span>
 </header>
 
 <main>
-  <!-- TAB 1: IMPOSTAZIONI FAMIGLIA & DIETA -->
-  <section id="tab-setup" class="tab active">
+  <!-- TAB 1: HOME & BUDGET -->
+  <section id="tab-home" class="tab active">
     <div class="card">
-      <h2>👨‍👩‍👧‍👦 Persone in famiglia</h2>
-      <div class="grid-2">
+      <h2>👨‍👩‍👧‍👦 La mia famiglia</h2>
+      <p id="homeFamilySummary" style="font-weight:600; margin-bottom:6px;"></p>
+      <p class="muted" style="margin-bottom:10px;">Profili individuali, allergie e intolleranze configurabili per ciascun componente.</p>
+      <button class="btn" onclick="openTab('family')">Configura famiglia e dieta</button>
+    </div>
+
+    <div class="card">
+      <h2>💰 Budget settimanale</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
         <div>
-          <label for="adults">Adulti</label>
-          <input type="number" id="adults" min="1" max="10" value="2" />
+          <strong id="budgetLabel" style="font-size:1.3rem;">€70,00</strong>
+          <div class="muted" id="budgetStatus">Confronta con il carrello nella scheda Spesa</div>
         </div>
-        <div>
-          <label for="children">Bambini (porzione 60%)</label>
-          <input type="number" id="children" min="0" max="10" value="0" />
-        </div>
+        <button class="btn btn-secondary btn-sm" onclick="changeBudget()">Modifica budget</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>🥗 Regime alimentare</h2>
-      <div class="mode-toggle">
-        <div class="mode-btn active" id="btnNormal" onclick="setDietMode('normal')">Normale</div>
-        <div class="mode-btn" id="btnDiet" onclick="setDietMode('diet')">Dieta</div>
+      <h2>⚡ Accesso rapido</h2>
+      <div class="grid-4">
+        <button class="btn btn-accent" onclick="openTab('menu')">📅 Menù</button>
+        <button class="btn btn-accent" onclick="openTab('list')">🛒 Spesa</button>
+        <button class="btn btn-accent" onclick="openTab('prices')">💶 Prezzi</button>
+        <button class="btn btn-accent" onclick="openTab('chef')">🤖 Chef</button>
       </div>
-      <div id="kcalBox" style="display:none; margin-top:12px;">
-        <label for="dailyKcal">Obiettivo calorie giornaliere (per adulto)</label>
-        <input type="number" id="dailyKcal" min="1100" max="3500" step="50" value="1600" />
-        <div class="info-bar" id="kcalHint">
-          Le porzioni del menù verranno scalate automaticamente verso 1600 kcal/giorno.
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>📅 Azioni rapide</h2>
-      <button class="btn" onclick="generateMenu()">🎲 Genera nuovo menù settimanale</button>
-      <p style="font-size:0.78rem; color:var(--muted); margin-top:8px; text-align:center;">
-        I tuoi dati e prezzi restano salvati solo sul tuo telefono (offline).
-      </p>
     </div>
   </section>
 
-  <!-- TAB 2: MENÙ SETTIMANALE -->
+  <!-- TAB 2: PROFILI FAMILIARI & ALLERGIE -->
+  <section id="tab-family" class="tab">
+    <div class="card">
+      <h2>👨‍👩‍👧‍👦 Profili familiari</h2>
+      <p class="muted">Ogni componente ha preferenze, dieta (adulti) e allergie. I dati restano salvati su questo dispositivo.</p>
+      <div id="profiles"></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn" onclick="addPerson('adult')">+ Aggiungi adulto</button>
+        <button class="btn btn-secondary" onclick="addPerson('child')">+ Aggiungi bambino</button>
+      </div>
+      <p id="profileMessage" class="muted" role="status" style="margin-top:8px;"></p>
+    </div>
+  </section>
+
+  <!-- TAB 3: MENÙ SETTIMANALE -->
   <section id="tab-menu" class="tab">
     <div class="card">
       <h2>
-        <span>Menù della settimana</span>
-        <span class="badge" id="menuBadge">Normale</span>
+        <span>📅 Menù settimanale</span>
+        <button class="btn btn-sm" onclick="generateMenu()">🎲 Rigenera</button>
       </h2>
+      <div id="allergenBanner" class="alert-warn" style="display:none;"></div>
       <div id="menuContainer"></div>
+      <button class="btn" style="margin-top:12px;" onclick="syncMenuToShopping()">🛒 Aggiorna lista della spesa dal menù</button>
+      <p class="muted" style="margin-top:8px;">Quantità indicative scalate per adulti (porzione 100% + dieta) e bambini (porzione 65%). Verifica sempre ingredienti ed allergeni.</p>
     </div>
   </section>
 
-  <!-- TAB 3: LISTA DELLA SPESA & CONFRONTO -->
+  <!-- TAB 4: LISTA DELLA SPESA & CONFRONTO -->
   <section id="tab-list" class="tab">
     <div class="card">
-      <h2>💰 Confronto stimato carrello</h2>
+      <h2>💰 Confronto carrello (Lidl · MD · Eurospin · Conad)</h2>
       <div class="grid-4" id="storeComparison"></div>
+      <div id="budgetAlert" class="alert-warn" style="display:none;"></div>
     </div>
+
     <div class="card">
       <h2>
-        <span>Lista della spesa</span>
-        <button onclick="resetChecks()" style="border:none; background:none; color:var(--primary); font-size:0.8rem; font-weight:700; cursor:pointer;">Azzera spunte</button>
+        <span>🛒 Lista della spesa</span>
+        <button class="btn btn-secondary btn-sm" onclick="resetChecks()">Azzera spunte</button>
       </h2>
       <div id="shoppingList"></div>
+
+      <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+        <label for="manualProduct">Aggiungi prodotto manuale</label>
+        <div style="display:flex; gap:8px;">
+          <input id="manualProduct" type="text" maxlength="70" placeholder="Es. Detersivo, Carta igienica..." style="margin:0;" />
+          <button class="btn btn-sm" onclick="addManualItem()">Aggiungi</button>
+        </div>
+        <div id="manualItemsList" style="margin-top:8px;"></div>
+      </div>
     </div>
   </section>
 
-  <!-- TAB 4: LISTINO PREZZI -->
+  <!-- TAB 5: PREZZI & CHEF -->
   <section id="tab-prices" class="tab">
     <div class="card">
-      <h2>✏️ Aggiorna prezzi (€/conf.)</h2>
-      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
-        Inserisci i prezzi che trovi sui volantini o allo scontrino per avere stime sempre esatte.
-      </p>
+      <h2>✏️ Listino prezzi (€/conf.)</h2>
+      <p class="muted" style="margin-bottom:10px;">Modifica i prezzi per Lidl, MD, Eurospin e Conad.</p>
       <div class="price-edit-wrap">
         <div class="price-edit-row" style="font-weight:700; color:var(--muted);">
           <div>Prodotto</div>
@@ -218,44 +247,58 @@
       </div>
     </div>
   </section>
+
+  <section id="tab-chef" class="tab">
+    <div class="card">
+      <h2>🤖 Chef suggeritore</h2>
+      <label for="chefIngredients">Ingredienti disponibili</label>
+      <input id="chefIngredients" type="text" placeholder="Es. pasta, pomodori, uova" />
+      <button class="btn" onclick="suggestRecipe()">Suggerisci idea</button>
+      <div id="chefIdea" class="chef-box" style="display:none;"></div>
+      <p class="muted" style="margin-top:8px;">Suggerimenti basati su regole locali (senza AI esterna). Controlla sempre le allergie della famiglia.</p>
+    </div>
+  </section>
 </main>
 
 <nav class="bottom-nav">
-  <button class="active" onclick="switchTab('setup', this)"><span class="icon">⚙️</span><span>Profilo</span></button>
-  <button onclick="switchTab('menu', this)"><span class="icon">📅</span><span>Menù</span></button>
-  <button onclick="switchTab('list', this)"><span class="icon">🛒</span><span>Spesa</span></button>
-  <button onclick="switchTab('prices', this)"><span class="icon">💶</span><span>Prezzi</span></button>
+  <button class="active" data-tab="home" onclick="openTab('home')"><span class="icon">🏠</span><span>Home</span></button>
+  <button data-tab="family" onclick="openTab('family')"><span class="icon">👪</span><span>Famiglia</span></button>
+  <button data-tab="menu" onclick="openTab('menu')"><span class="icon">📅</span><span>Menù</span></button>
+  <button data-tab="list" onclick="openTab('list')"><span class="icon">🛒</span><span>Spesa</span></button>
+  <button data-tab="prices" onclick="openTab('prices')"><span class="icon">💶</span><span>Prezzi</span></button>
 </nav>
 
 <script>
 const DAYS = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 const STORES = ["lidl", "md", "eurospin", "conad"];
 const STORE_LABELS = { lidl: "LIDL", md: "MD", eurospin: "EUROSPIN", conad: "CONAD" };
+const ALLERGENS = [
+  "Glutine", "Latte", "Uova", "Arachidi", "Frutta a guscio", "Soia",
+  "Pesce", "Crostacei", "Molluschi", "Sesamo", "Sedano", "Senape", "Lupini", "Solfiti"
+];
 
-// Ingredienti base con unità, categoria e prezzi medi stimati (Lidl, MD, Eurospin, Conad)
 const DEFAULT_INGREDIENTS = {
-  pasta:     { name: "Pasta di semola", unit: "g", cat: "Dispensa", pkg: 500, prices: { lidl: 0.79, md: 0.75, eurospin: 0.75, conad: 1.09 } },
-  riso:      { name: "Riso Arborio/Basmati", unit: "g", cat: "Dispensa", pkg: 1000, prices: { lidl: 1.99, md: 1.89, eurospin: 1.85, conad: 2.59 } },
-  passata:   { name: "Passata di pomodoro", unit: "ml", cat: "Dispensa", pkg: 700, prices: { lidl: 0.89, md: 0.85, eurospin: 0.79, conad: 1.29 } },
-  olio:      { name: "Olio EVO", unit: "ml", cat: "Dispensa", pkg: 1000, prices: { lidl: 7.49, md: 7.29, eurospin: 7.19, conad: 8.99 } },
-  pane:      { name: "Pane integrale/freschi", unit: "g", cat: "Forno", pkg: 500, prices: { lidl: 1.49, md: 1.39, eurospin: 1.35, conad: 1.89 } },
-  uova:      { name: "Uova fresche", unit: "pz", cat: "Freschi", pkg: 6, prices: { lidl: 1.49, md: 1.39, eurospin: 1.39, conad: 1.95 } },
-  pollo:     { name: "Petto di pollo", unit: "g", cat: "Carne", pkg: 500, prices: { lidl: 4.49, md: 4.29, eurospin: 4.19, conad: 5.49 } },
-  tacchino:  { name: "Fesa di tacchino", unit: "g", cat: "Carne", pkg: 400, prices: { lidl: 3.99, md: 3.79, eurospin: 3.69, conad: 4.89 } },
-  salmone:   { name: "Filetti di salmone", unit: "g", cat: "Pesce", pkg: 250, prices: { lidl: 3.99, md: 3.79, eurospin: 3.69, conad: 4.99 } },
-  tonno:     { name: "Tonno al naturale", unit: "g", cat: "Dispensa", pkg: 240, prices: { lidl: 2.49, md: 2.39, eurospin: 2.29, conad: 3.49 } },
-  mozzarella:{ name: "Mozzarella", unit: "g", cat: "Latticini", pkg: 125, prices: { lidl: 0.79, md: 0.75, eurospin: 0.72, conad: 1.15 } },
-  yogurt:    { name: "Yogurt greco 0%", unit: "g", cat: "Latticini", pkg: 500, prices: { lidl: 1.99, md: 1.89, eurospin: 1.85, conad: 2.69 } },
-  zucchine:  { name: "Zucchine", unit: "g", cat: "Ortofrutta", pkg: 1000, prices: { lidl: 1.79, md: 1.69, eurospin: 1.65, conad: 2.39 } },
-  insalata:  { name: "Insalata mista", unit: "g", cat: "Ortofrutta", pkg: 200, prices: { lidl: 0.99, md: 0.95, eurospin: 0.89, conad: 1.39 } },
-  pomodori:  { name: "Pomodori datterini", unit: "g", cat: "Ortofrutta", pkg: 500, prices: { lidl: 1.59, md: 1.49, eurospin: 1.45, conad: 2.19 } },
-  patate:    { name: "Patate", unit: "g", cat: "Ortofrutta", pkg: 1500, prices: { lidl: 1.79, md: 1.69, eurospin: 1.59, conad: 2.29 } },
-  ceci:      { name: "Ceci in barattolo", unit: "g", cat: "Dispensa", pkg: 400, prices: { lidl: 0.69, md: 0.65, eurospin: 0.59, conad: 0.99 } },
-  avena:     { name: "Fiocchi d'avena", unit: "g", cat: "Colazione", pkg: 500, prices: { lidl: 1.19, md: 1.09, eurospin: 1.09, conad: 1.69 } },
-  banane:    { name: "Banane", unit: "g", cat: "Ortofrutta", pkg: 1000, prices: { lidl: 1.49, md: 1.39, eurospin: 1.39, conad: 1.89 } }
+  pasta:     { name: "Pasta di semola", unit: "g", cat: "Dispensa", pkg: 500, allergens: ["Glutine"], prices: { lidl: 0.79, md: 0.75, eurospin: 0.75, conad: 1.09 } },
+  riso:      { name: "Riso Arborio/Basmati", unit: "g", cat: "Dispensa", pkg: 1000, allergens: [], prices: { lidl: 1.99, md: 1.89, eurospin: 1.85, conad: 2.59 } },
+  passata:   { name: "Passata di pomodoro", unit: "ml", cat: "Dispensa", pkg: 700, allergens: [], prices: { lidl: 0.89, md: 0.85, eurospin: 0.79, conad: 1.29 } },
+  olio:      { name: "Olio EVO", unit: "ml", cat: "Dispensa", pkg: 1000, allergens: [], prices: { lidl: 7.49, md: 7.29, eurospin: 7.19, conad: 8.99 } },
+  pane:      { name: "Pane integrale/freschi", unit: "g", cat: "Forno", pkg: 500, allergens: ["Glutine"], prices: { lidl: 1.49, md: 1.39, eurospin: 1.35, conad: 1.89 } },
+  uova:      { name: "Uova fresche", unit: "pz", cat: "Freschi", pkg: 6, allergens: ["Uova"], prices: { lidl: 1.49, md: 1.39, eurospin: 1.39, conad: 1.95 } },
+  pollo:     { name: "Petto di pollo", unit: "g", cat: "Carne", pkg: 500, allergens: [], prices: { lidl: 4.49, md: 4.29, eurospin: 4.19, conad: 5.49 } },
+  tacchino:  { name: "Fesa di tacchino", unit: "g", cat: "Carne", pkg: 400, allergens: [], prices: { lidl: 3.99, md: 3.79, eurospin: 3.69, conad: 4.89 } },
+  salmone:   { name: "Filetti di salmone", unit: "g", cat: "Pesce", pkg: 250, allergens: ["Pesce"], prices: { lidl: 3.99, md: 3.79, eurospin: 3.69, conad: 4.99 } },
+  tonno:     { name: "Tonno al naturale", unit: "g", cat: "Dispensa", pkg: 240, allergens: ["Pesce"], prices: { lidl: 2.49, md: 2.39, eurospin: 2.29, conad: 3.49 } },
+  mozzarella:{ name: "Mozzarella", unit: "g", cat: "Latticini", pkg: 125, allergens: ["Latte"], prices: { lidl: 0.79, md: 0.75, eurospin: 0.72, conad: 1.15 } },
+  yogurt:    { name: "Yogurt greco 0%", unit: "g", cat: "Latticini", pkg: 500, allergens: ["Latte"], prices: { lidl: 1.99, md: 1.89, eurospin: 1.85, conad: 2.69 } },
+  zucchine:  { name: "Zucchine", unit: "g", cat: "Ortofrutta", pkg: 1000, allergens: [], prices: { lidl: 1.79, md: 1.69, eurospin: 1.65, conad: 2.39 } },
+  insalata:  { name: "Insalata mista", unit: "g", cat: "Ortofrutta", pkg: 200, allergens: [], prices: { lidl: 0.99, md: 0.95, eurospin: 0.89, conad: 1.39 } },
+  pomodori:  { name: "Pomodori datterini", unit: "g", cat: "Ortofrutta", pkg: 500, allergens: [], prices: { lidl: 1.59, md: 1.49, eurospin: 1.45, conad: 2.19 } },
+  patate:    { name: "Patate", unit: "g", cat: "Ortofrutta", pkg: 1500, allergens: [], prices: { lidl: 1.79, md: 1.69, eurospin: 1.59, conad: 2.29 } },
+  ceci:      { name: "Ceci in barattolo", unit: "g", cat: "Dispensa", pkg: 400, allergens: [], prices: { lidl: 0.69, md: 0.65, eurospin: 0.59, conad: 0.99 } },
+  avena:     { name: "Fiocchi d'avena", unit: "g", cat: "Colazione", pkg: 500, allergens: ["Glutine"], prices: { lidl: 1.19, md: 1.09, eurospin: 1.09, conad: 1.69 } },
+  banane:    { name: "Banane", unit: "g", cat: "Ortofrutta", pkg: 1000, allergens: [], prices: { lidl: 1.49, md: 1.39, eurospin: 1.39, conad: 1.89 } }
 };
 
-// Ricette (quantità per 1 adulto standard ~2000 kcal/giorno)
 const RECIPES = [
   { id: "r1", name: "Pasta al pomodoro e mozzarella", kcal: 540, ing: { pasta: 90, passata: 120, mozzarella: 60, olio: 10 } },
   { id: "r2", name: "Riso basmati con pollo e zucchine", kcal: 520, ing: { riso: 80, pollo: 140, zucchine: 150, olio: 10 } },
@@ -267,21 +310,26 @@ const RECIPES = [
   { id: "r8", name: "Porridge / Yogurt greco, avena e banana", kcal: 360, ing: { yogurt: 150, avena: 50, banane: 100 } }
 ];
 
-let state = JSON.parse(localStorage.getItem("spesiq_state") || "null") || {
-  adults: 2,
-  children: 0,
-  dietMode: "normal",
-  dailyKcal: 1600,
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+
+let budget = Number(read("budget", 70)) || 70;
+let manualItems = read("items", []);
+let people = read("sq_people_v3", [
+  { id: "p1", name: "", kind: "adult", mode: "normale", calories: 2000, allergens: [], other: "" },
+  { id: "p2", name: "", kind: "adult", mode: "normale", calories: 2000, allergens: [], other: "" }
+]);
+let state = read("spesiq_state_v3", null) || {
   menu: [],
   checked: {},
-  ingredients: JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS))
+  ingredients: JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS)),
+  lastMinStoreTotal: 0
 };
 
-// Migrazione automatica per chi aveva già la v1 salvata in localStorage
 Object.keys(DEFAULT_INGREDIENTS).forEach(k => {
   if (!state.ingredients[k]) {
     state.ingredients[k] = JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS[k]));
   } else {
+    state.ingredients[k].allergens = DEFAULT_INGREDIENTS[k].allergens || [];
     STORES.forEach(st => {
       if (typeof state.ingredients[k].prices[st] !== "number") {
         state.ingredients[k].prices[st] = DEFAULT_INGREDIENTS[k].prices[st];
@@ -290,204 +338,392 @@ Object.keys(DEFAULT_INGREDIENTS).forEach(k => {
   }
 });
 
-function saveState() {
-  localStorage.setItem("spesiq_state", JSON.stringify(state));
+function persistAll() {
+  localStorage.setItem("budget", JSON.stringify(budget));
+  localStorage.setItem("items", JSON.stringify(manualItems));
+  localStorage.setItem("sq_people_v3", JSON.stringify(people));
+  localStorage.setItem("spesiq_state_v3", JSON.stringify(state));
 }
 
-function getScaleFactor() {
-  const familyUnits = state.adults + state.children * 0.6;
-  const kcalRatio = state.dietMode === "diet" ? Math.min(1.3, Math.max(0.55, state.dailyKcal / 2000)) : 1;
-  return familyUnits * kcalRatio;
+function openTab(tabName) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("tab-" + tabName).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+  if (tabName === "family") renderProfiles();
+  if (tabName === "menu") renderMenu();
+  if (tabName === "list") renderShopping();
+  if (tabName === "prices") renderPriceEditor();
 }
 
-function setDietMode(mode) {
-  state.dietMode = mode;
-  document.getElementById("btnNormal").classList.toggle("active", mode === "normal");
-  document.getElementById("btnDiet").classList.toggle("active", mode === "diet");
-  document.getElementById("kcalBox").style.display = mode === "diet" ? "block" : "none";
-  updateUI();
+function changeBudget() {
+  const v = prompt("Budget settimanale (€)", budget);
+  if (v === null) return;
+  const num = Number(String(v).replace(",", "."));
+  if (!Number.isFinite(num) || num < 1 || num > 10000) {
+    alert("Inserisci un valore tra 1 e 10000");
+    return;
+  }
+  budget = num;
+  persistAll();
+  updateSummaries();
+  renderShopping();
+}
+
+function getFamilyStats() {
+  const adults = people.filter(p => p.kind === "adult");
+  const kids = people.filter(p => p.kind === "child");
+  const dietAdults = adults.filter(p => p.mode === "dieta");
+  const avgDietKcal = dietAdults.length
+    ? Math.round(dietAdults.reduce((s, p) => s + (Number(p.calories) || 2000), 0) / dietAdults.length)
+    : 2000;
+
+  let servings = 0;
+  adults.forEach(a => {
+    const ratio = a.mode === "dieta" ? Math.min(1.3, Math.max(0.55, (Number(a.calories) || 2000) / 2000)) : 1;
+    servings += ratio;
+  });
+  servings += kids.length * 0.65;
+
+  const allergenSet = new Set();
+  const otherNotes = [];
+  people.forEach(p => {
+    (p.allergens || []).forEach(a => allergenSet.add(a));
+    if ((p.other || "").trim()) otherNotes.push(p.other.trim());
+  });
+
+  return {
+    adultsCount: adults.length,
+    kidsCount: kids.length,
+    dietAdultsCount: dietAdults.length,
+    avgDietKcal,
+    servings: Math.max(0.5, servings),
+    allergens: [...allergenSet],
+    otherNotes
+  };
+}
+
+function updateSummaries() {
+  const st = getFamilyStats();
+  const fmt = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(budget);
+  const modeTxt = st.dietAdultsCount ? `Dieta (~${st.avgDietKcal} kcal)` : "Normale";
+  document.getElementById("headerSummary").textContent = `${st.adultsCount} adulti · ${st.kidsCount} bambini · ${modeTxt}`;
+  document.getElementById("budgetPill").textContent = `Budget: ${fmt}`;
+  document.getElementById("budgetLabel").textContent = fmt;
+  document.getElementById("homeFamilySummary").textContent =
+    `${st.adultsCount} adulti · ${st.kidsCount} bambini · ${st.allergens.length} allergie selezionate`;
+}
+
+function renderProfiles() {
+  const box = document.getElementById("profiles");
+  box.innerHTML = "";
+  people.forEach((person, i) => {
+    const card = document.createElement("div");
+    card.className = "person";
+
+    const h3 = document.createElement("h3");
+    h3.textContent = `${person.kind === "adult" ? "🧑 Adulto" : "🧒 Bambino"} ${i + 1}${person.name ? " — " + person.name : ""}`;
+    card.appendChild(h3);
+
+    const nameLbl = document.createElement("label");
+    nameLbl.textContent = "Nome o soprannome (facoltativo)";
+    const nameInp = document.createElement("input");
+    nameInp.type = "text";
+    nameInp.maxLength = 60;
+    nameInp.value = person.name || "";
+    nameInp.placeholder = "Es. Marco, Sofia";
+    nameInp.onchange = () => { person.name = nameInp.value.slice(0, 60); persistAll(); updateSummaries(); };
+    card.append(nameLbl, nameInp);
+
+    const modeLbl = document.createElement("label");
+    modeLbl.textContent = "Alimentazione";
+    const sel = document.createElement("select");
+    [["normale", "🍽️ Normale"], ["dieta", "🥗 Dieta controllata"]].forEach(([v, t]) => {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = t;
+      sel.appendChild(o);
+    });
+    sel.value = person.kind === "child" ? "normale" : (person.mode || "normale");
+    sel.disabled = person.kind === "child";
+    sel.onchange = () => { person.mode = sel.value; persistAll(); updateSummaries(); renderProfiles(); };
+    card.append(modeLbl, sel);
+
+    if (person.kind === "adult" && person.mode === "dieta") {
+      const kcalLbl = document.createElement("label");
+      kcalLbl.textContent = "Obiettivo kcal/giorno";
+      const kcalInp = document.createElement("input");
+      kcalInp.type = "number"; kcalInp.min = 1000; kcalInp.max = 5000; kcalInp.step = 50;
+      kcalInp.value = person.calories || 2000;
+      kcalInp.onchange = () => {
+        const n = Number(kcalInp.value);
+        if (!Number.isFinite(n) || n < 1000 || n > 5000) {
+          document.getElementById("profileMessage").textContent = "Inserisci calorie tra 1000 e 5000.";
+          return;
+        }
+        person.calories = n;
+        document.getElementById("profileMessage").textContent = "Obiettivo calorico salvato.";
+        persistAll(); updateSummaries();
+      };
+      card.append(kcalLbl, kcalInp);
+    }
+
+    const allLbl = document.createElement("label");
+    allLbl.textContent = "Allergie e intolleranze";
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    ALLERGENS.forEach(a => {
+      const lab = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = (person.allergens || []).includes(a);
+      cb.onchange = () => {
+        const set = new Set(person.allergens || []);
+        cb.checked ? set.add(a) : set.delete(a);
+        person.allergens = [...set];
+        persistAll(); updateSummaries();
+      };
+      lab.append(cb, document.createTextNode(a));
+      chips.appendChild(lab);
+    });
+    card.append(allLbl, chips);
+
+    const otherLbl = document.createElement("label");
+    otherLbl.textContent = "Altre allergie o alimenti da evitare";
+    const otherInp = document.createElement("input");
+    otherInp.type = "text"; otherInp.maxLength = 300;
+    otherInp.value = person.other || "";
+    otherInp.placeholder = "Es. lattosio, kiwi, fragole";
+    otherInp.onchange = () => { person.other = otherInp.value.slice(0, 300); persistAll(); updateSummaries(); };
+    card.append(otherLbl, otherInp);
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn btn-danger btn-sm";
+    delBtn.textContent = "Rimuovi componente";
+    delBtn.onclick = () => {
+      if (people.length <= 1) {
+        document.getElementById("profileMessage").textContent = "Deve rimanere almeno un componente.";
+        return;
+      }
+      people.splice(i, 1);
+      persistAll(); updateSummaries(); renderProfiles();
+    };
+    card.appendChild(delBtn);
+    box.appendChild(card);
+  });
+}
+
+function addPerson(kind) {
+  if (people.length >= 30) {
+    document.getElementById("profileMessage").textContent = "Massimo 30 componenti.";
+    return;
+  }
+  people.push({ id: "p" + Date.now(), name: "", kind, mode: "normale", calories: 2000, allergens: [], other: "" });
+  persistAll(); updateSummaries(); renderProfiles();
+}
+
+function recipeAllergens(recipe) {
+  const found = new Set();
+  Object.keys(recipe.ing).forEach(k => {
+    const ing = state.ingredients[k];
+    (ing?.allergens || []).forEach(a => found.add(a));
+  });
+  return [...found];
 }
 
 function generateMenu() {
-  const lunchDinner = RECIPES.filter(r => r.id !== "r8");
+  const st = getFamilyStats();
+  const safeRecipes = RECIPES.filter(r => !recipeAllergens(r).some(a => st.allergens.includes(a)));
+  const pool = safeRecipes.length >= 3 ? safeRecipes : RECIPES;
+  const lunchDinner = pool.filter(r => r.id !== "r8");
+  const baseLunch = lunchDinner.length ? lunchDinner : pool;
+  const breakfast = pool.find(r => r.id === "r8") || pool[0];
+
   state.menu = DAYS.map((day, idx) => ({
     day,
-    breakfast: "r8",
-    lunch: lunchDinner[(idx * 2) % lunchDinner.length].id,
-    dinner: lunchDinner[(idx * 2 + 1) % lunchDinner.length].id
+    breakfast: breakfast.id,
+    lunch: baseLunch[(idx * 2) % baseLunch.length].id,
+    dinner: baseLunch[(idx * 2 + 1) % baseLunch.length].id
   }));
-  saveState();
-  updateUI();
-}
-
-function switchTab(name, btn) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-  document.getElementById("tab-" + name).classList.add("active");
-  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  if (name === "list") renderShopping();
-  if (name === "prices") renderPriceEditor();
-}
-
-function updateUI() {
-  state.adults = Math.max(1, parseInt(document.getElementById("adults").value) || 1);
-  state.children = Math.max(0, parseInt(document.getElementById("children").value) || 0);
-  state.dailyKcal = Math.max(1100, parseInt(document.getElementById("dailyKcal").value) || 1600);
-  saveState();
-
-  const labelFam = `${state.adults} Adult${state.adults > 1 ? "i" : "o"}${state.children > 0 ? " + " + state.children + " Bimb" + (state.children > 1 ? "i" : "o") : ""}`;
-  const labelMode = state.dietMode === "diet" ? `Dieta ${state.dailyKcal} kcal` : "Normale";
-  document.getElementById("headerSummary").textContent = `${labelFam} · ${labelMode}`;
-  document.getElementById("menuBadge").textContent = labelMode;
-  document.getElementById("kcalHint").textContent = `Le porzioni del menù verranno scalate automaticamente verso ${state.dailyKcal} kcal/giorno per adulto.`;
-
+  persistAll();
   renderMenu();
-  renderShopping();
 }
 
 function renderMenu() {
   if (!state.menu.length) generateMenu();
-  const container = document.getElementById("menuContainer");
-  const kcalRatio = state.dietMode === "diet" ? Math.min(1.3, Math.max(0.55, state.dailyKcal / 2000)) : 1;
+  const st = getFamilyStats();
+  const banner = document.getElementById("allergenBanner");
+  if (st.allergens.length || st.otherNotes.length) {
+    banner.style.display = "block";
+    banner.textContent = `⚠️ Restrizioni attive in famiglia: ${[...st.allergens, ...st.otherNotes].join(", ")}. Verifica sempre le etichette prima dell'acquisto.`;
+  } else {
+    banner.style.display = "none";
+  }
 
-  container.innerHTML = state.menu.map((m, i) => {
+  const ratio = st.dietAdultsCount ? Math.min(1.3, Math.max(0.55, st.avgDietKcal / 2000)) : 1;
+  document.getElementById("menuContainer").innerHTML = state.menu.map((m, i) => {
     const rB = RECIPES.find(r => r.id === m.breakfast) || RECIPES[0];
     const rL = RECIPES.find(r => r.id === m.lunch) || RECIPES[0];
     const rD = RECIPES.find(r => r.id === m.dinner) || RECIPES[0];
-    const dayKcal = Math.round((rB.kcal + rL.kcal + rD.kcal) * kcalRatio);
+    const dayKcal = Math.round((rB.kcal + rL.kcal + rD.kcal) * ratio);
+    const dayAll = [...new Set([...recipeAllergens(rB), ...recipeAllergens(rL), ...recipeAllergens(rD)])];
+    const conflicts = dayAll.filter(a => st.allergens.includes(a));
 
-    const options = (sel) => RECIPES.map(r => `<option value="${r.id}" ${r.id === sel ? "selected" : ""}>${r.name}</option>`).join("");
-
+    const opts = (sel) => RECIPES.map(r => `<option value="${r.id}" ${r.id === sel ? "selected" : ""}>${r.name}</option>`).join("");
     return `
       <div class="day-block">
         <div class="day-title">
           <span>${m.day}</span>
-          <span class="badge">~${dayKcal} kcal</span>
+          <div>
+            ${conflicts.length ? `<span class="badge badge-warn">⚠️ ${conflicts.join(", ")}</span> ` : ""}
+            <span class="badge">~${dayKcal} kcal</span>
+          </div>
         </div>
-        <div class="meal-row">
-          <span style="width:65px; color:var(--muted); font-size:0.78rem;">Colazione</span>
-          <select onchange="changeMeal(${i}, 'breakfast', this.value)">${options(m.breakfast)}</select>
-        </div>
-        <div class="meal-row">
-          <span style="width:65px; color:var(--muted); font-size:0.78rem;">Pranzo</span>
-          <select onchange="changeMeal(${i}, 'lunch', this.value)">${options(m.lunch)}</select>
-        </div>
-        <div class="meal-row">
-          <span style="width:65px; color:var(--muted); font-size:0.78rem;">Cena</span>
-          <select onchange="changeMeal(${i}, 'dinner', this.value)">${options(m.dinner)}</select>
-        </div>
+        <div class="meal-row"><span style="width:68px; color:var(--muted);">Colazione</span><select onchange="changeMeal(${i},'breakfast',this.value)">${opts(m.breakfast)}</select></div>
+        <div class="meal-row"><span style="width:68px; color:var(--muted);">Pranzo</span><select onchange="changeMeal(${i},'lunch',this.value)">${opts(m.lunch)}</select></div>
+        <div class="meal-row"><span style="width:68px; color:var(--muted);">Cena</span><select onchange="changeMeal(${i},'dinner',this.value)">${opts(m.dinner)}</select></div>
       </div>
     `;
   }).join("");
 }
 
-function changeMeal(dayIdx, mealKey, recipeId) {
-  state.menu[dayIdx][mealKey] = recipeId;
-  saveState();
-  updateUI();
+function changeMeal(idx, key, val) {
+  state.menu[idx][key] = val;
+  persistAll();
+  renderMenu();
+}
+
+function syncMenuToShopping() {
+  renderShopping();
+  openTab("list");
 }
 
 function renderShopping() {
-  const scale = getScaleFactor();
+  const st = getFamilyStats();
   const totals = {};
   state.menu.forEach(m => {
     [m.breakfast, m.lunch, m.dinner].forEach(rid => {
       const r = RECIPES.find(x => x.id === rid);
       if (!r) return;
       Object.entries(r.ing).forEach(([k, qty]) => {
-        totals[k] = (totals[k] || 0) + qty * scale;
+        totals[k] = (totals[k] || 0) + qty * st.servings;
       });
     });
   });
 
   const storeTotals = { lidl: 0, md: 0, eurospin: 0, conad: 0 };
   const byCat = {};
-
   Object.entries(totals).forEach(([k, qty]) => {
     const ing = state.ingredients[k];
     if (!ing) return;
     const packs = Math.max(1, Math.ceil(qty / ing.pkg));
-    STORES.forEach(st => {
-      storeTotals[st] += packs * ing.prices[st];
-    });
+    STORES.forEach(s => { storeTotals[s] += packs * ing.prices[s]; });
     if (!byCat[ing.cat]) byCat[ing.cat] = [];
     byCat[ing.cat].push({ key: k, ing, qty: Math.round(qty), packs });
   });
 
   const minStore = Object.entries(storeTotals).sort((a, b) => a[1] - b[1])[0][0];
-  document.getElementById("storeComparison").innerHTML = STORES.map(st => `
-    <div class="store-box ${st === minStore ? "best" : ""}">
-      <div class="store-name" style="color:var(--${st});">${STORE_LABELS[st]}</div>
-      <div class="store-price">€${storeTotals[st].toFixed(2)}</div>
-      <div class="store-tag">${st === minStore ? "★ Più conveniente" : "Stima carrello"}</div>
+  const minPrice = storeTotals[minStore];
+  state.lastMinStoreTotal = minPrice;
+  persistAll();
+
+  document.getElementById("storeComparison").innerHTML = STORES.map(s => `
+    <div class="store-box ${s === minStore ? "best" : ""}">
+      <div class="store-name" style="color:var(--${s});">${STORE_LABELS[s]}</div>
+      <div class="store-price">€${storeTotals[s].toFixed(2)}</div>
+      <div class="store-tag">${s === minStore ? "★ Più conveniente" : "Stima carrello"}</div>
     </div>
   `).join("");
+
+  const bAlert = document.getElementById("budgetAlert");
+  if (minPrice > budget) {
+    bAlert.style.display = "block";
+    bAlert.textContent = `⚠️ Stima minima (€${minPrice.toFixed(2)}) superiore al budget settimanale (€${budget.toFixed(2)}).`;
+  } else {
+    bAlert.style.display = "none";
+  }
 
   document.getElementById("shoppingList").innerHTML = Object.entries(byCat).map(([cat, items]) => `
     <div class="cat-header">${cat}</div>
     ${items.map(it => {
       const checked = !!state.checked[it.key];
+      const warn = (it.ing.allergens || []).filter(a => st.allergens.includes(a));
       return `
         <div class="shop-item ${checked ? "checked" : ""}">
           <div class="shop-left">
             <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${it.key}')" />
             <div>
-              <div class="item-name">${it.ing.name}</div>
+              <div class="item-name">${it.ing.name} ${warn.length ? `<span class="badge badge-warn">⚠️ ${warn.join(", ")}</span>` : ""}</div>
               <div class="item-qty">${it.qty} ${it.ing.unit} · (${it.packs} conf.)</div>
             </div>
           </div>
-          <div style="font-weight:700; font-size:0.85rem; color:var(--primary-dark);">
-            €${(it.packs * it.ing.prices[minStore]).toFixed(2)}
-          </div>
+          <div style="font-weight:700; font-size:0.85rem; color:var(--primary-dark);">€${(it.packs * it.ing.prices[minStore]).toFixed(2)}</div>
         </div>
       `;
     }).join("")}
   `).join("");
+
+  renderManualItems();
 }
 
-function toggleCheck(key) {
-  state.checked[key] = !state.checked[key];
-  saveState();
-  renderShopping();
-}
-
-function resetChecks() {
-  state.checked = {};
-  saveState();
-  renderShopping();
-}
-
-function renderPriceEditor() {
-  const el = document.getElementById("priceEditor");
-  el.innerHTML = Object.entries(state.ingredients).map(([k, ing]) => `
-    <div class="price-edit-row">
-      <div><strong>${ing.name}</strong><br><span style="color:var(--muted); font-size:0.7rem;">conf. ${ing.pkg} ${ing.unit}</span></div>
-      ${STORES.map(st => `<input type="number" step="0.01" value="${ing.prices[st]}" onchange="updatePrice('${k}', '${st}', this.value)" />`).join("")}
+function renderManualItems() {
+  const box = document.getElementById("manualItemsList");
+  if (!manualItems.length) { box.innerHTML = `<div class="muted">Nessun prodotto extra aggiunto.</div>`; return; }
+  box.innerHTML = manualItems.map((it, i) => `
+    <div class="shop-item ${it.done ? "checked" : ""}">
+      <div class="shop-left">
+        <input type="checkbox" ${it.done ? "checked" : ""} onchange="toggleManual(${i})" />
+        <div class="item-name">${it.t}</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="removeManual(${i})">✕</button>
     </div>
   `).join("");
 }
 
-function updatePrice(key, store, val) {
-  const num = parseFloat(val);
-  if (!isNaN(num) && num >= 0) {
-    state.ingredients[key].prices[store] = num;
-    saveState();
-  }
+function addManualItem() {
+  const inp = document.getElementById("manualProduct");
+  const v = inp.value.trim();
+  if (!v || manualItems.length >= 100) return;
+  manualItems.push({ t: v, done: false });
+  inp.value = "";
+  persistAll();
+  renderManualItems();
 }
 
-document.getElementById("adults").addEventListener("input", updateUI);
-document.getElementById("children").addEventListener("input", updateUI);
-document.getElementById("dailyKcal").addEventListener("input", updateUI);
+function toggleManual(i) { manualItems[i].done = !manualItems[i].done; persistAll(); renderManualItems(); }
+function removeManual(i) { manualItems.splice(i, 1); persistAll(); renderManualItems(); }
+function toggleCheck(k) { state.checked[k] = !state.checked[k]; persistAll(); renderShopping(); }
+function resetChecks() { state.checked = {}; manualItems.forEach(x => x.done = false); persistAll(); renderShopping(); }
 
-document.getElementById("adults").value = state.adults;
-document.getElementById("children").value = state.children;
-document.getElementById("dailyKcal").value = state.dailyKcal;
-setDietMode(state.dietMode);
+function renderPriceEditor() {
+  document.getElementById("priceEditor").innerHTML = Object.entries(state.ingredients).map(([k, ing]) => `
+    <div class="price-edit-row">
+      <div><strong>${ing.name}</strong><br><span class="muted" style="font-size:0.7rem;">conf. ${ing.pkg} ${ing.unit}</span></div>
+      ${STORES.map(s => `<input type="number" step="0.01" value="${ing.prices[s]}" onchange="updatePrice('${k}','${s}',this.value)" />`).join("")}
+    </div>
+  `).join("");
+}
+
+function updatePrice(k, s, val) {
+  const n = parseFloat(val);
+  if (!isNaN(n) && n >= 0) { state.ingredients[k].prices[s] = n; persistAll(); }
+}
+
+function suggestRecipe() {
+  const v = document.getElementById("chefIngredients").value.toLowerCase();
+  const box = document.getElementById("chefIdea");
+  box.style.display = "block";
+  if (!v.trim()) { box.textContent = "Inserisci almeno un ingrediente."; return; }
+  if (v.includes("pasta")) box.textContent = "🍝 Pasta al pomodoro e mozzarella (o con tonno e datterini).";
+  else if (v.includes("uova")) box.textContent = "🍳 Frittata di zucchine con insalata e pane.";
+  else if (v.includes("riso") || v.includes("pollo")) box.textContent = "🍚 Riso basmati con pollo e zucchine.";
+  else box.textContent = "🥗 Piatto unico con verdure di stagione, legumi o fonte proteica.";
+}
+
+updateSummaries();
+renderMenu();
+renderShopping();
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
 </body>
